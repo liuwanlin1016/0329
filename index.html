@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能学习写作平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF',
+            secondary: '#6B7280',
+            success: '#10B981',
+            warning: '#F59E0B',
+            danger: '#EF4444',
+            light: '#F3F4F6',
+            dark: '#1F2937',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-indent-2 {
+        text-indent: 2em;
+      }
+      .mark-highlight {
+        @apply bg-yellow-200;
+      }
+      .mark-underline {
+        @apply underline decoration-2 decoration-red-500 underline-offset-2;
+      }
+      .scrollbar-thin {
+        scrollbar-width: thin;
+      }
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        @apply bg-gray-300 rounded-full;
+      }
+      .scrollbar-thin::-webkit-scrollbar-track {
+        @apply bg-transparent;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col overflow-hidden">
+  <header class="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-4">
+      <h1 class="text-xl font-bold text-dark">智能学习写作平台</h1>
+      <div class="flex bg-light rounded-lg p-1">
+        <button id="study1Btn" class="px-3 py-1 rounded-md text-sm font-medium transition-all bg-primary text-white">研究一</button>
+        <button id="study2Btn" class="px-3 py-1 rounded-md text-sm font-medium transition-all text-secondary hover:text-dark">研究二</button>
+      </div>
+    </div>
+    <div class="flex items-center gap-6">
+      <div id="stageDisplay" class="text-sm font-medium">
+        <span class="text-secondary">当前阶段：</span>
+        <span class="text-primary">自主写作阶段</span>
+      </div>
+      <div id="countdown" class="text-lg font-bold text-dark">
+        <i class="fa-regular fa-clock mr-1"></i>
+        <span>30:00</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex overflow-hidden">
+    <aside class="w-1/4 bg-white border-r border-gray-200 flex flex-col">
+      <div class="flex border-b border-gray-200">
+        <button class="tab-btn flex-1 py-3 text-sm font-medium text-primary border-b-2 border-primary" data-tab="goal">学习目标</button>
+        <button class="tab-btn flex-1 py-3 text-sm font-medium text-secondary hover:text-dark" data-tab="material">阅读素材</button>
+        <button class="tab-btn flex-1 py-3 text-sm font-medium text-secondary hover:text-dark" data-tab="standard">评分标准</button>
+      </div>
+
+      <div class="flex-1 overflow-hidden flex flex-col">
+        <div id="goalTab" class="tab-content flex-1 p-4 overflow-y-auto scrollbar-thin">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-secondary mb-2">请撰写你的学习目标:</label>
+            <textarea id="goalInput" class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none h-24" placeholder="例如:通过本次学习,我希望了解人工智能在教育中的应用."></textarea>
+          </div>
+          <button id="saveGoalBtn" class="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary/90 transition-all">
+            <i class="fa-regular fa-save mr-1"></i> 保存目标
+          </button>
+          <div class="mt-4 p-3 bg-light rounded-lg">
+            <p class="text-sm text-secondary">示例：通过本次学习，我希望深入理解人工智能、差异化教学与支架教学的融合，撰写一篇关于2035年未来教育愿景的文章。</p>
+          </div>
+        </div>
+
+        <div id="materialTab" class="tab-content flex-1 overflow-hidden flex flex-col hidden">
+          <div id="materialSubmenu" class="border-b border-gray-200 flex flex-wrap">
+          </div>
+          <div class="px-3 py-2 border-b border-gray-200 flex gap-2 bg-gray-50">
+            <button id="highlightBtn" class="p-1.5 rounded hover:bg-yellow-100 text-yellow-600" title="高亮选中文本">
+              <i class="fa-solid fa-highlighter"></i>
+            </button>
+            <button id="underlineBtn" class="p-1.5 rounded hover:bg-red-100 text-red-500" title="给选中文本加下划线">
+              <i class="fa-solid fa-underline"></i>
+            </button>
+            <button id="clearMarkBtn" class="p-1.5 rounded hover:bg-gray-200 text-secondary" title="清除选中标注">
+              <i class="fa-solid fa-eraser"></i>
+            </button>
+          </div>
+          <div id="materialContent" class="flex-1 p-4 overflow-y-auto scrollbar-thin">
+            <p class="text-secondary text-center">请选择上方的素材主题查看内容</p>
+          </div>
+        </div>
+
+        <div id="standardTab" class="tab-content flex-1 p-4 overflow-y-auto scrollbar-thin hidden">
+        </div>
+      </div>
+    </aside>
+
+    <section class="w-2/4 bg-white border-r border-gray-200 flex flex-col">
+      <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div id="wordCount" class="text-sm font-medium">
+            <span class="text-secondary">字数：</span>
+            <span class="text-dark">0</span>
+            <span class="text-secondary"> / 目标：1000字</span>
+          </div>
+          <div id="copyRateContainer" class="hidden text-sm font-medium">
+            <span class="text-secondary">AI复制率：</span>
+            <span id="copyRate" class="text-danger">0%</span>
+          </div>
+        </div>
+        <div id="copyRateCheckContainer" class="hidden flex items-center gap-2">
+          <button id="checkCopyRateBtn" class="text-xs px-2 py-1 bg-light rounded-md text-secondary hover:bg-gray-200 transition-all">
+            <i class="fa-solid fa-magnifying-glass mr-0.5"></i> 立即核查
+          </button>
+          <span id="nextCheckTime" class="text-xs text-secondary">下次自动检测：10:00</span>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-hidden flex flex-col">
+        <textarea id="editor" class="flex-1 w-full p-4 resize-none focus:outline-none text-indent-2 leading-relaxed" placeholder="请根据阅读素材，结合学习目标，撰写一篇关于未来教育的文章…"></textarea>
+      </div>
+
+      <div class="border-t border-gray-200 px-4 py-3 flex items-center justify-end gap-3">
+        <button id="tempSaveBtn" class="px-4 py-2 bg-light text-dark rounded-lg font-medium hover:bg-gray-200 transition-all">
+          <i class="fa-regular fa-save mr-1"></i> 暂存
+        </button>
+        <button id="submitBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+          <i class="fa-regular fa-paper-plane mr-1"></i> 提交
+        </button>
+      </div>
+    </section>
+
+    <aside class="w-1/4 bg-white flex flex-col relative">
+      <div class="border-b border-gray-200 px-4 py-3">
+        <h3 class="font-medium text-dark">DeepSeek AI助手</h3>
+        <p class="text-xs text-secondary">很高兴能帮助你完成写作任务，有任何问题随时提问</p>
+      </div>
+
+      <div id="chatContainer" class="flex-1 p-3 overflow-y-auto scrollbar-thin flex flex-col gap-3">
+        <div class="flex flex-col gap-1 max-w-[90%]">
+          <div class="bg-light rounded-lg rounded-tl-none p-3 text-sm">
+            你好！我是DeepSeek AI助手，很高兴能帮助你完成写作任务。如果你有任何问题或需要帮助，请随时向我提问。
+          </div>
+        </div>
+      </div>
+
+      <div id="aiMask" class="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-10">
+        <div class="text-center p-4 max-w-[80%]">
+          <i class="fa-solid fa-lock text-3xl text-secondary mb-2"></i>
+          <p class="text-sm text-secondary">请先完成草稿写作并点击【暂存】，保存您的成果后，可开启AI互动。</p>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-200 p-3">
+        <div class="relative">
+          <textarea id="chatInput" class="w-full border border-gray-300 rounded-lg pl-3 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none h-16" placeholder="输入你的问题..." disabled></textarea>
+          <button id="sendChatBtn" class="absolute right-2 bottom-2 p-1.5 bg-primary text-white rounded-md hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button class="question-suggestion text-xs px-2 py-1 bg-light rounded-full text-secondary hover:bg-primary/10 hover:text-primary transition-all">如何整合三个主题？</button>
+          <button class="question-suggestion text-xs px-2 py-1 bg-light rounded-full text-secondary hover:bg-primary/10 hover:text-primary transition-all">2035年教育愿景？</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="modalContainer" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div id="modalContent" class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    </div>
+  </div>
+
+  <script>
+    // 讯飞MaaS API配置 - 已填入你的信息
+    const API_KEY = "2539ed7c66581ae074f4f402df013a7c:Y2ZjN2U1OGM4OTA4YWZmMzA2NzFmM2E4";
+    const API_BASE = "http://maas-api.cn-huabei-1.xf-yun.com/v1";
+    const modelId = "Yuan"; // 如需修改模型ID，直接替换这里
+
+    // 全局状态
+    const state = {
+      currentStudy: 1,
+      currentStage: 'pre',
+      preCountdown: 30 * 60,
+      postCountdown: 20 * 60,
+      countdownTimer: null,
+      goal: '',
+      draftContent: '',
+      finalContent: '',
+      currentMaterial: '',
+      markedContent: {},
+      operations: [],
+      copiedContent: [],
+      lastCopyTime: null,
+      hasEvaluated: true,
+      checkCopyRateTimer: null,
+      chatHistory: [{role: "system", content: "你是一名教育领域的专业助手，负责辅助用户撰写关于未来教育的文章，回答需贴合阅读素材，逻辑清晰，语言简洁，贴合学生写作场景。"}]
+    };
+
+    // 研究配置
+    const studyConfig = {
+      1: {
+        name: '研究一',
+        materials: {
+          ai: {
+            title: '人工智能（AI）',
+            content: `
+              <h3 class="text-lg font-bold mb-3">人工智能（AI）</h3>
+              <p class="mb-3">生成式人工智能（GenAI）指“能够生成文本、图像、音频、视频等内容的模型及相关技术”。它依托计算机算法，能像人类一样感知、学习、推理和决策。自2022年11月OpenAI推出以ChatGPT为代表的对话式自然语言处理模型以来，生成式人工智能迅速成为人工智能领域的研究热点，并在教育实践中引发广泛关注。生成式人工智能的兴起正在不断改变学生的学习方式，推动教育数字化转型从工具性应用迈向认知性智能化阶段。在未来教育中，AI 不再是冰冷的工具，而是融入教学全过程的“智能伙伴”。</p>
+              <p class="mb-3">AI 的核心教育价值在于“个性化”与“高效性”。它能通过分析学生的学习数据，精准定位学生知识的薄弱点，例如通过作业完成情况识别数学知识漏洞，通过阅读时长判断语文理解能力，进而自动生成个性化学习方案。对学生而言，AI 就像专属辅导老师：课前可以推送适配自身水平的预习资料，课堂中学习者可通过高互动的提问与追问，形成不同的学习路径，满足个性化需求，课后提供针对性习题和答疑解析。</p>
+              <p>更令人期待的是，AI 能突破时空限制与资源壁垒。未来，偏远地区的学生可通过 AI 接触更多知识，学习外语时可以与 AI 随时随地练习对话，在写作中，AI 还能成为创意助手：帮助梳理思路、拓展素材，甚至模拟不同风格的表达，但学生需要明白AI始终是辅助学习的工具，不能完全取代自身进行思考，过度依赖可能导致自主能动性的减弱，并使其自我调节学习能力、创造性思维与进取心逐渐降低。</p>
+            `
+          },
+          differentiation: {
+            title: '差异化教学',
+            content: `
+              <h3 class="text-lg font-bold mb-3">差异化教学</h3>
+              <p class="mb-3">满足学生的差异化需求，实现因材施教，一直是教育的终极理想之一。教育数字化转型背景下，数字技术为实施规模化的差异化教学提供了新机遇。差异化教学是教师基于学生在学习风格、兴趣爱好、先前知识水平、学习速度、认知能力、发展潜力等方面的个体差异，针对性调整教学目标、教学内容、教学方法与教学评价，最终确保每个学生能在自身基础上获得充分发展、体验学习成功的教学模式。并非对学生“分类区别对待”，而是尊重差异、适配需求——通过提供个性化支持，激发不同学生的学习动力与潜能，避免“千人一面”的统一教学模式对学生多样化发展的限制。</p>
+              <p class="mb-3">传统教学中，全班学生用同一本教材、听同一堂课、做同一份作业，往往导致 “优等生吃不饱、后进生跟不上”，而差异化教学则“因材施教”。针对逻辑思维强的学生，设计拓展性探究任务；针对形象思维突出的学生，多用图表、视频等可视化资源；针对基础薄弱的学生，提供阶梯式辅导和更多鼓励性反馈。例如在语文课堂上，有的学生擅长写作，可侧重创意作文训练；有的学生擅长表达，可安排演讲与辩论任务，让每个人都找到最适合自己的学习方法。</p>
+              <p>具体来看，数字技术赋能差异化教学有助于引导教学观念突破、支持教师能力延伸、推动学习场景创新。然而，调查研究发现，在数字技术赋能差异化教学过程中，仍然存在技术设计理念受集体教学思维影响、技术工具与教学实践整合不足、学校缺乏系统性规划等困境。为破解上述困境，需要从革新技术理念、提升教师数字能力、构建系统性技术支持机制等方面着力，探寻数字技术赋能差异化教学的实施路径。</p>
+            `
+          },
+          scaffold: {
+            title: '支架',
+            content: `
+              <h3 class="text-lg font-bold mb-3">支架</h3>
+              <p class="mb-3">支架教学源于建构主义教育理论，它将教学过程比作 “搭建脚手架”—— 教师或技术工具为学生提供暂时性的支持，帮助学生在现有能力基础上，逐步攻克更复杂的学习目标，当学生具备独立完成能力后，再逐渐撤去 “支架”，培养自主学习能力。</p>
+              <p class="mb-3">“支架”的形式灵活多样：可能是一份清晰的任务清单，帮助学生梳理学习步骤；可能是一个启发性问题，引导学生深入思考；也可能是一段示范案例，为学生提供模仿参照。例如学习写作时，教师先提供作文结构框架，再分享优秀范文片段，接着引导学生尝试仿写，最后让学生独立创作，逐步培养自主构思能力。这种模式的核心是“循序渐进”，既不让学生因目标过高而退缩，也不让学生因任务过易而停滞。</p>
+              <p>未来教育中，支架教学将与 AI 技术深度融合，实现 “动态化支架”。AI 能实时监测学生的学习状态：当学生卡壳时，自动提供更低层级的提示（如拆解问题、补充背景）；当学生表现出进步时，及时升级任务难度、减少支持力度。例如在科学探究中，AI 可先引导学生设计简单实验，再逐步放手让学生自主规划研究方案；在语言学习中，从提供词汇提示到撤销辅助，让学生逐步实现独立表达。这种 “扶放结合” 的模式，能让学生在安全的支持体系中勇敢探索，逐步成长为具备自主学习能力和创新思维的个体。</p>
+            `
+          }
+        },
+        standard: `
+          <h3 class="text-lg font-bold mb-4">评分标准</h3>
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-medium mb-2">一、人工智能在教育中的作用</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未探讨人工智能在教育中的作用，相关内容缺失或表述极不充分</li>
+                <li>1 分：部分提及人工智能在教育中的作用，仅体现少量核心信息</li>
+                <li>2 分：完整反映并清晰阐述人工智能在教育中的作用，覆盖文本核心内容</li>
+                <li>3 分：深入阐述人工智能在教育中的作用，且能结合教育场景说明其实际应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">二、课堂中的差异化教学</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未探讨差异化教学的作用，相关内容缺失或表述极不充分</li>
+                <li>1 分：部分提及差异化教学的作用，仅体现少量核心信息</li>
+                <li>2 分：完整反映并清晰阐述差异化教学的作用，覆盖文本核心内容</li>
+                <li>3 分：深入阐述差异化教学的作用，且能结合教育场景说明其实际应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">三、支架以优化学习</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未探讨支架的作用，相关内容缺失或表述极不充分</li>
+                <li>1 分：部分提及支架的作用，仅体现少量核心信息</li>
+                <li>2 分：完整反映并清晰阐述支架的作用，覆盖文本核心内容</li>
+                <li>3 分：深入阐述支架的作用，且能结合教育场景说明其实际应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">四、三个主题（人工智能 / 差异化教学 / 支架）的整合</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未对三个主题进行整合，内容相互割裂</li>
+                <li>1 分：浅层次整合三个主题，仅简单关联，缺乏逻辑衔接</li>
+                <li>2 分：有效整合三个主题，完整反映文本中三者的关联，逻辑清晰</li>
+                <li>3 分：深度整合三个主题，既覆盖文本关联信息，又能结合教育场景说明三者的协同应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">五、2035 年教育的未来愿景</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未包含 2035 年教育愿景内容，或所提愿景无实际意义、表述浅显空洞</li>
+                <li>1 分：提出的 2035 年教育愿景具有基本意义，且紧密贴合文本核心内容</li>
+                <li>2 分：提出的 2035 年教育愿景有实际价值，且在文本基础上进行了合理拓展</li>
+                <li>3 分：提出的 2035 年教育愿景兼具意义与创新性，超越文本内容的同时，包含具体的创新实践思路</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        targetWordCount: 1000,
+      },
+      2: {
+        name: '研究二',
+        materials: {
+          ai: {
+            title: '人工智能（AI）',
+            content: `
+              <h3 class="text-lg font-bold mb-3">人工智能（AI）</h3>
+              <p class="mb-3">生成式人工智能（GenAI）指“能够生成文本、图像、音频、视频等内容的模型及相关技术”。它依托计算机算法，能像人类一样感知、学习、推理和决策。自2022年11月OpenAI推出以ChatGPT为代表的对话式自然语言处理模型以来，生成式人工智能迅速成为人工智能领域的研究热点，并在教育实践中引发广泛关注。生成式人工智能的兴起正在不断改变学生的学习方式，推动教育数字化转型从工具性应用迈向认知性智能化阶段。在未来教育中，AI 不再是冰冷的工具，而是融入教学全过程的 “智能伙伴”。</p>
+              <p class="mb-3">AI 的核心教育价值在于“个性化”与“高效性”。它能通过分析学生的学习数据，精准定位学生知识的薄弱点，例如通过作业完成情况识别数学知识漏洞，通过阅读时长判断语文理解能力，进而自动生成个性化学习方案。对学生而言，AI 就像专属辅导老师：课前可以推送适配自身水平的预习资料，课堂中学习者可通过高互动的提问与追问，形成不同的学习路径，满足个性化需求，课后提供针对性习题和答疑解析。</p>
+              <p>更令人期待的是，AI 能突破时空限制与资源壁垒。未来，偏远地区的学生可通过 AI 接触更多知识，学习外语时可以与 AI 随时随地练习对话，在写作中，AI 还能成为创意助手：帮助梳理思路、拓展素材，甚至模拟不同风格的表达，但学生需要明白AI始终是辅助学习的工具，不能完全取代自身进行思考，过度依赖可能导致自主能动性的减弱，并使其自我调节学习能力、创造性思维与进取心逐渐降低。</p>
+            `
+          },
+          help: {
+            title: '寻求帮助',
+            content: `
+              <h3 class="text-lg font-bold mb-3">寻求帮助</h3>
+              <p class="mb-3">寻求帮助是指个体在面对自身无法独立解决的问题时，主动向他人、工具或系统获取支持与指导的行为。这一看似基础的行为，在未来教育场景中，将不再是“能力不足”的体现，而是成为衡量学生自主学习能力、协作意识和问题解决能力的核心指标。</p>
+              <p class="mb-3">未来社会的知识体系呈现爆炸式增长，学科交叉日益复杂，任何个体都无法仅凭一己之力掌握所有知识。在这样的背景下，“会提问、善求助”成为比“记住知识”更重要的能力。寻求帮助不是被动依赖，而是主动构建学习支持网络的过程：在课堂上，向教师和同学请教，能够碰撞思维火花，深化对知识的理解；在课后，通过向他人、或其他工具求助，能够突破认知局限，接触到更丰富的观点和知识。</p>
+              <p>对于学生而言，培养寻求帮助的能力，本质上是培养自我认知、沟通表达和资源整合的能力。首先，需要清晰认识自身的知识盲区和能力边界，不回避问题、不盲目自信；其次，要学会精准表达需求，明确向求助对象传递 “我遇到了什么问题、我已尝试过哪些方法、我需要怎样的支持”，提高求助效率；最后，要懂得筛选和区分可靠资源与无效信息。寻求帮助是一种主动的学习策略，帮助学生在协作与互助中快速成长，应对未来复杂多变的挑战。</p>
+            `
+          },
+          lifelong: {
+            title: '终身学习',
+            content: `
+              <h3 class="text-lg font-bold mb-3">终身学习</h3>
+              <p class="mb-3">终身学习是指贯穿个体一生的持续性学习行为，打破了“学校教育为唯一阶段”的传统认知，将学习视为伴随人生每个阶段的自主选择与生活方式。未来社会的知识更新速度与职业变革频率将远超当下，新兴职业不断涌现，传统职业持续升级，“一次性学习终身受益”的时代早已落幕。对学生而言，今天课堂上习得的知识，可能在步入社会后部分过时，未来职场所所需的技能，如今或许尚未纳入教材。这就要求每个人必须以终身学习为常态，保持对新知识、新技能的敏感度，通过持续学习更新知识体系、弥补能力短板，才能在职业竞争中站稳脚跟，从容应对行业变革带来的挑战。</p>
+              <p>同时，终身学习也是个体精神成长的内在需求。它让人们跳出固有认知边界，在持续探索中满足好奇心、丰富内心世界，实现个人价值的不断提升。对学生而言，培养终身学习能力，关键在于树立自主学习意识、掌握科学学习方法、保持求知热情。未来的学习不再是被动接受知识，而是主动探索世界的过程，终身学习将成为每个人的成长常态，帮助我们在快速变化的世界中始终保持竞争力与幸福感。</p>
+            `
+          }
+        },
+        standard: `
+          <h3 class="text-lg font-bold mb-4">评分标准</h3>
+          <div class="space-y-4">
+            <div>
+              <h4 class="font-medium mb-2">一、人工智能在学习中的作用</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未探讨人工智能在学习中的作用，相关内容缺失或表述极不充分</li>
+                <li>1 分：部分提及人工智能在学习中的作用，仅体现少量核心信息</li>
+                <li>2 分：完整反映并清晰阐述人工智能在学习中的作用，覆盖文本核心内容</li>
+                <li>3 分：深入阐述人工智能在学习中的作用，且能结合学习场景说明其实际应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">二、寻求帮助</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未探讨寻求帮助，相关内容缺失或表述极不充分</li>
+                <li>1 分：部分提及寻求帮助，仅体现少量核心信息</li>
+                <li>2 分：完整反映并清晰阐述寻求帮助，覆盖文本核心内容</li>
+                <li>3 分：深入阐述寻求帮助，且能结合学习场景说明其实际应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">三、终身学习</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未探讨终身学习，相关内容缺失或表述极不充分</li>
+                <li>1 分：部分提及终身学习，仅体现少量核心信息</li>
+                <li>2 分：完整反映并清晰阐述终身学习，覆盖文本核心内容</li>
+                <li>3 分：深入阐述终身学习，且能结合学习场景说明其实际应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">四、三个主题（人工智能 / 寻求帮助 / 终身学习）的整合</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未对三个主题进行整合，内容相互割裂</li>
+                <li>1 分：浅层次整合三个主题，仅简单关联，缺乏逻辑衔接</li>
+                <li>2 分：有效整合三个主题，完整反映文本中三者的关联，逻辑清晰</li>
+                <li>3 分：深度整合三个主题，既覆盖文本关联信息，又能结合学习场景说明三者的协同应用方式</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-medium mb-2">五、2035 年学习的未来愿景</h4>
+              <ul class="text-sm space-y-1 text-secondary">
+                <li>0 分：未包含 2035 年学习愿景内容，或所提愿景无实际意义、表述浅显空洞</li>
+                <li>1 分：提出的 2035 年学习愿景具有基本意义，且紧密贴合文本核心内容</li>
+                <li>2 分：提出的 2035 年学习愿景有实际价值，且在文本基础上进行了合理拓展</li>
+                <li>3 分：提出的 2035 年学习愿景兼具意义与创新性，超越文本内容的同时，包含具体的创新实践思路</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        targetWordCount: 1000,
+      }
+    };
+
+    // DOM元素
+    const dom = {
+      study1Btn: document.getElementById('study1Btn'),
+      study2Btn: document.getElementById('study2Btn'),
+      stageDisplay: document.getElementById('stageDisplay'),
+      countdown: document.getElementById('countdown').querySelector('span'),
+      tabBtns: document.querySelectorAll('.tab-btn'),
+      tabContents: document.querySelectorAll('.tab-content'),
+      goalInput: document.getElementById('goalInput'),
+      saveGoalBtn: document.getElementById('saveGoalBtn'),
+      materialSubmenu: document.getElementById('materialSubmenu'),
+      materialContent: document.getElementById('materialContent'),
+      standardTab: document.getElementById('standardTab'),
+      highlightBtn: document.getElementById('highlightBtn'),
+      underlineBtn: document.getElementById('underlineBtn'),
+      clearMarkBtn: document.getElementById('clearMarkBtn'),
+      wordCount: document.getElementById('wordCount').querySelector('span'),
+      copyRateContainer: document.getElementById('copyRateContainer'),
+      copyRate: document.getElementById('copyRate'),
+      copyRateCheckContainer: document.getElementById('copyRateCheckContainer'),
+      checkCopyRateBtn: document.getElementById('checkCopyRateBtn'),
+      nextCheckTime: document.getElementById('nextCheckTime'),
+      editor: document.getElementById('editor'),
+      tempSaveBtn: document.getElementById('tempSaveBtn'),
+      submitBtn: document.getElementById('submitBtn'),
+      chatContainer: document.getElementById('chatContainer'),
+      aiMask: document.getElementById('aiMask'),
+      chatInput: document.getElementById('chatInput'),
+      sendChatBtn: document.getElementById('sendChatBtn'),
+      questionSuggestions: document.querySelectorAll('.question-suggestion'),
+      modalContainer: document.getElementById('modalContainer'),
+      modalContent: document.getElementById('modalContent'),
+    };
+
+    // 工具函数
+    const utils = {
+      formatTime(seconds) {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+      },
+      countWord(text) {
+        return text.replace(/\s/g, '').length;
+      },
+      calculateCopyRate() {
+        const content = dom.editor.value;
+        if (!content) return 0;
+        let copiedLength = 0;
+        state.copiedContent.forEach(item => {
+          if (content.includes(item)) copiedLength += item.length;
+        });
+        return Math.min(Math.round((copiedLength / content.length) * 100), 100);
+      },
+      showModal(content, onConfirm = null, onCancel = null) {
+        dom.modalContent.innerHTML = content;
+        dom.modalContainer.classList.remove('hidden');
+        const confirmBtn = dom.modalContent.querySelector('#modalConfirmBtn');
+        const cancelBtn = dom.modalContent.querySelector('#modalCancelBtn');
+        if (confirmBtn && onConfirm) {
+          confirmBtn.addEventListener('click', () => {
+            onConfirm();
+            this.hideModal();
+          }, { once: true });
+        }
+        if (cancelBtn && onCancel) {
+          cancelBtn.addEventListener('click', () => {
+            onCancel();
+            this.hideModal();
+          }, { once: true });
+        }
+      },
+      hideModal() {
+        dom.modalContainer.classList.add('hidden');
+        dom.modalContent.innerHTML = '';
+      },
+      recordOperation(type, data = {}) {
+        const operation = {
+          type,
+          time: new Date().toISOString(),
+          study: state.currentStudy,
+          stage: state.currentStage,
+          ...data
+        };
+        state.operations.push(operation);
+        this.saveToLocal();
+      },
+      saveToLocal() {
+        const prefix = `study${state.currentStudy}_`;
+        localStorage.setItem(prefix + 'goal', state.goal);
+        localStorage.setItem(prefix + 'draft', state.draftContent);
+        localStorage.setItem(prefix + 'final', state.finalContent);
+        localStorage.setItem(prefix + 'markedContent', JSON.stringify(state.markedContent));
+        localStorage.setItem(prefix + 'operations', JSON.stringify(state.operations));
+        localStorage.setItem(prefix + 'copiedContent', JSON.stringify(state.copiedContent));
+        localStorage.setItem(prefix + 'currentStage', state.currentStage);
+        localStorage.setItem(prefix + 'preCountdown', state.preCountdown);
+        localStorage.setItem(prefix + 'postCountdown', state.postCountdown);
+        localStorage.setItem(prefix + 'chatHistory', JSON.stringify(state.chatHistory));
+      },
+      loadFromLocal() {
+        const prefix = `study${state.currentStudy}_`;
+        state.goal = localStorage.getItem(prefix + 'goal') || '';
+        state.draftContent = localStorage.getItem(prefix + 'draft') || '';
+        state.finalContent = localStorage.getItem(prefix + 'final') || '';
+        state.markedContent = JSON.parse(localStorage.getItem(prefix + 'markedContent') || '{}');
+        state.operations = JSON.parse(localStorage.getItem(prefix + 'operations') || '[]');
+        state.copiedContent = JSON.parse(localStorage.getItem(prefix + 'copiedContent') || '[]');
+        state.currentStage = localStorage.getItem(prefix + 'currentStage') || 'pre';
+        state.preCountdown = parseInt(localStorage.getItem(prefix + 'preCountdown')) || 30 * 60;
+        state.postCountdown = parseInt(localStorage.getItem(prefix + 'postCountdown')) || 20 * 60;
+        state.chatHistory = JSON.parse(localStorage.getItem(prefix + 'chatHistory')) || [{role: "system", content: "你是一名教育领域的专业助手，负责辅助用户撰写关于未来教育的文章，回答需贴合阅读素材，逻辑清晰，语言简洁，贴合学生写作场景。"}];
+
+        dom.goalInput.value = state.goal;
+        dom.editor.value = state.currentStage === 'pre' ? state.draftContent : state.finalContent;
+        this.updateWordCount();
+        this.updateCopyRate();
+        this.updateStageDisplay();
+        this.updateCountdown();
+        this.updateAIState();
+      },
+      updateWordCount() {
+        dom.wordCount.textContent = this.countWord(dom.editor.value);
+      },
+      updateCopyRate() {
+        if (state.currentStudy !== 2) return;
+        const rate = this.calculateCopyRate();
+        dom.copyRate.textContent = rate + '%';
+        dom.copyRate.className = rate < 20 ? 'text-success' : rate < 50 ? 'text-warning' : 'text-danger';
+      },
+      updateStageDisplay() {
+        const stageText = state.currentStage === 'pre' ? '自主写作阶段' : 'AI修改阶段';
+        dom.stageDisplay.querySelector('span:last-child').textContent = stageText;
+      },
+      updateCountdown() {
+        const time = state.currentStage === 'pre' ? state.preCountdown : state.postCountdown;
+        dom.countdown.textContent = this.formatTime(time);
+      },
+      updateAIState() {
+        if (state.currentStage === 'pre') {
+          dom.aiMask.classList.remove('hidden');
+          dom.chatInput.disabled = true;
+          dom.sendChatBtn.disabled = true;
+          dom.submitBtn.disabled = true;
+        } else {
+          dom.aiMask.classList.add('hidden');
+          dom.chatInput.disabled = false;
+          dom.sendChatBtn.disabled = false;
+          dom.submitBtn.disabled = false;
+        }
+      },
+      renderMaterialSubmenu() {
+        const materials = studyConfig[state.currentStudy].materials;
+        let html = '';
+        for (const key in materials) {
+          html += `<button class="material-submenu-btn px-3 py-2 text-sm font-medium text-secondary hover:text-primary transition-all" data-material="${key}">${materials[key].title}</button>`;
+        }
+        dom.materialSubmenu.innerHTML = html;
+
+        document.querySelectorAll('.material-submenu-btn').forEach(btn => {
+          btn.addEventListener('click', () => this.selectMaterial(btn.dataset.material));
+        });
+      },
+      selectMaterial(key) {
+        const materials = studyConfig[state.currentStudy].materials;
+        if (!materials[key]) return;
+        state.currentMaterial = key;
+
+        document.querySelectorAll('.material-submenu-btn').forEach(btn => {
+          if (btn.dataset.material === key) {
+            btn.classList.add('text-primary', 'border-b-2', 'border-primary');
+            btn.classList.remove('text-secondary');
+          } else {
+            btn.classList.remove('text-primary', 'border-b-2', 'border-primary');
+            btn.classList.add('text-secondary');
+          }
+        });
+
+        dom.materialContent.innerHTML = state.markedContent[key] || materials[key].content;
+      },
+      renderStandard() {
+        dom.standardTab.innerHTML = studyConfig[state.currentStudy].standard;
+      },
+      switchStudy(studyId) {
+        if (state.countdownTimer) clearInterval(state.countdownTimer);
+        if (state.checkCopyRateTimer) clearInterval(state.checkCopyRateTimer);
+
+        state.currentStudy = studyId;
+        if (studyId === 1) {
+          dom.study1Btn.classList.add('bg-primary', 'text-white');
+          dom.study1Btn.classList.remove('text-secondary', 'hover:text-dark');
+          dom.study2Btn.classList.remove('bg-primary', 'text-white');
+          dom.study2Btn.classList.add('text-secondary', 'hover:text-dark');
+          dom.copyRateContainer.classList.add('hidden');
+          dom.copyRateCheckContainer.classList.add('hidden');
+        } else {
+          dom.study2Btn.classList.add('bg-primary', 'text-white');
+          dom.study2Btn.classList.remove('text-secondary', 'hover:text-dark');
+          dom.study1Btn.classList.remove('bg-primary', 'text-white');
+          dom.study1Btn.classList.add('text-secondary', 'hover:text-dark');
+          dom.copyRateContainer.classList.remove('hidden');
+          dom.copyRateCheckContainer.classList.remove('hidden');
+        }
+
+        this.loadFromLocal();
+        this.renderMaterialSubmenu();
+        this.renderStandard();
+        this.resetChat();
+        this.startCountdown();
+        if (studyId === 2) this.startCopyRateCheck();
+      },
+      resetChat() {
+        dom.chatContainer.innerHTML = `
+          <div class="flex flex-col gap-1 max-w-[90%]">
+            <div class="bg-light rounded-lg rounded-tl-none p-3 text-sm">
+              你好！我是DeepSeek AI助手，很高兴能帮助你完成写作任务。如果你有任何问题或需要帮助，请随时向我提问。
+            </div>
+          </div>
+        `;
+        state.hasEvaluated = true;
+        state.chatHistory = [{role: "system", content: "你是一名教育领域的专业助手，负责辅助用户撰写关于未来教育的文章，回答需贴合阅读素材，逻辑清晰，语言简洁，贴合学生写作场景。"}];
+        this.saveToLocal();
+      },
+      startCountdown() {
+        if (state.countdownTimer) clearInterval(state.countdownTimer);
+        state.countdownTimer = setInterval(() => {
+          if (state.currentStage === 'pre') {
+            if (state.preCountdown > 0) {
+              state.preCountdown--;
+              this.updateCountdown();
+              this.saveToLocal();
+            } else {
+              clearInterval(state.countdownTimer);
+              this.showModal(`
+                <h3 class="text-lg font-bold mb-3">本阶段时间已结束</h3>
+                <p class="text-secondary mb-4">自主写作阶段30分钟已结束，将自动暂存草稿并进入AI修改阶段。</p>
+                <div class="flex justify-end">
+                  <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+                </div>
+              `, () => this.tempSaveDraft());
+            }
+          } else {
+            if (state.postCountdown > 0) {
+              state.postCountdown--;
+              this.updateCountdown();
+              this.saveToLocal();
+            } else {
+              clearInterval(state.countdownTimer);
+              this.showModal(`
+                <h3 class="text-lg font-bold mb-3">本阶段时间已结束</h3>
+                <p class="text-secondary mb-4">AI修改阶段20分钟已结束，将自动提交最终作文。</p>
+                <div class="flex justify-end">
+                  <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+                </div>
+              `, () => this.submitFinal());
+            }
+          }
+        }, 1000);
+      },
+      tempSaveDraft() {
+        state.draftContent = dom.editor.value;
+        state.currentStage = 'post';
+        state.postCountdown = 20 * 60;
+        this.recordOperation('temp_save', { content: state.draftContent, wordCount: this.countWord(state.draftContent) });
+        this.saveToLocal();
+        this.updateStageDisplay();
+        this.updateCountdown();
+        this.updateAIState();
+        this.startCountdown();
+
+        if (state.currentStudy === 2) {
+          this.addAIMessage(`1. 你可以对AI进行问题搜索、获取更多示例，扩展你的思路，修改和丰富你的作文。\n2. 你计划如何利用AI来提高本次写作的质量？可以让AI帮你制作一个修改提纲，计划你的写作过程。`);
+        }
+      },
+      submitFinal() {
+        state.finalContent = dom.editor.value;
+        this.recordOperation('submit', { content: state.finalContent, wordCount: this.countWord(state.finalContent) });
+        this.saveToLocal();
+        this.showModal(`
+          <h3 class="text-lg font-bold mb-3">提交成功</h3>
+          <p class="text-secondary mb-4">你的作文已成功提交，感谢你的参与！</p>
+          ${state.currentStudy === 2 ? `
+            <div class="space-y-3 mb-4">
+              <div>
+                <p class="text-sm font-medium mb-1">2. 你如何评价你修改后的写作？</p>
+                <textarea class="w-full border border-gray-300 rounded-lg p-2 text-sm h-20" placeholder="例如，修改后的作文是否有所提升？你还能在此基础上有所修改吗？你是否考虑了所有相关的写作信息？"></textarea>
+              </div>
+              <div>
+                <p class="text-sm font-medium mb-1">3. 回顾你与AI的对话，你从中学到了什么可以与AI协作的有效策略？如何改进写作策略？</p>
+                <textarea class="w-full border border-gray-300 rounded-lg p-2 text-sm h-20" placeholder="请输入你的回答"></textarea>
+              </div>
+            </div>
+          ` : ''}
+          <div class="flex justify-end">
+            <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">关闭</button>
+          </div>
+        `);
+        dom.tempSaveBtn.disabled = true;
+        dom.submitBtn.disabled = true;
+        dom.chatInput.disabled = true;
+        dom.sendChatBtn.disabled = true;
+      },
+      startCopyRateCheck() {
+        if (state.checkCopyRateTimer) clearInterval(state.checkCopyRateTimer);
+        let nextCheckSeconds = 10 * 60;
+        dom.nextCheckTime.textContent = `下次自动检测：${this.formatTime(nextCheckSeconds)}`;
+        
+        state.checkCopyRateTimer = setInterval(() => {
+          nextCheckSeconds--;
+          dom.nextCheckTime.textContent = `下次自动检测：${this.formatTime(nextCheckSeconds)}`;
+          if (nextCheckSeconds <= 0) {
+            this.updateCopyRate();
+            nextCheckSeconds = 10 * 60;
+          }
+        }, 1000);
+      },
+      addHighlight() {
+        const selection = window.getSelection();
+        if (!selection.rangeCount || selection.isCollapsed) return;
+        const range = selection.getRangeAt(0);
+        if (!dom.materialContent.contains(range.commonAncestorContainer)) return;
+
+        const span = document.createElement('span');
+        span.className = 'mark-highlight';
+        try {
+          range.surroundContents(span);
+          state.markedContent[state.currentMaterial] = dom.materialContent.innerHTML;
+          this.saveToLocal();
+        } catch (e) {
+          this.showModal(`
+            <h3 class="text-lg font-bold mb-3">标注失败</h3>
+            <p class="text-secondary mb-4">请选择完整的文本内容，不要跨段落标注。</p>
+            <div class="flex justify-end">
+              <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+            </div>
+          `);
+        }
+        selection.removeAllRanges();
+      },
+      addUnderline() {
+        const selection = window.getSelection();
+        if (!selection.rangeCount || selection.isCollapsed) return;
+        const range = selection.getRangeAt(0);
+        if (!dom.materialContent.contains(range.commonAncestorContainer)) return;
+
+        const span = document.createElement('span');
+        span.className = 'mark-underline';
+        try {
+          range.surroundContents(span);
+          state.markedContent[state.currentMaterial] = dom.materialContent.innerHTML;
+          this.saveToLocal();
+        } catch (e) {
+          this.showModal(`
+            <h3 class="text-lg font-bold mb-3">标注失败</h3>
+            <p class="text-secondary mb-4">请选择完整的文本内容，不要跨段落标注。</p>
+            <div class="flex justify-end">
+              <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+            </div>
+          `);
+        }
+        selection.removeAllRanges();
+      },
+      clearMark() {
+        const selection = window.getSelection();
+        if (!selection.rangeCount || selection.isCollapsed) return;
+        const parent = selection.getRangeAt(0).commonAncestorContainer.parentElement;
+        if (parent.classList.contains('mark-highlight') || parent.classList.contains('mark-underline')) {
+          parent.replaceWith(parent.textContent);
+          state.markedContent[state.currentMaterial] = dom.materialContent.innerHTML;
+          this.saveToLocal();
+        }
+        selection.removeAllRanges();
+      },
+      addUserMessage(content) {
+        const messageEl = document.createElement('div');
+        messageEl.className = 'flex flex-col gap-1 max-w-[90%] ml-auto items-end';
+        messageEl.innerHTML = `<div class="bg-primary text-white rounded-lg rounded-tr-none p-3 text-sm">${content}</div>`;
+        dom.chatContainer.appendChild(messageEl);
+        dom.chatContainer.scrollTop = dom.chatContainer.scrollHeight;
+      },
+      addAIMessage(content) {
+        const messageId = Date.now();
+        const messageEl = document.createElement('div');
+        messageEl.className = 'flex flex-col gap-1 max-w-[90%]';
+        messageEl.dataset.messageId = messageId;
+        messageEl.innerHTML = `
+          <div class="bg-light rounded-lg rounded-tl-none p-3 text-sm">${content.replace(/\n/g, '<br>')}</div>
+          <div class="flex items-center gap-3 pl-1">
+            <button class="copy-ai-btn text-xs text-secondary hover:text-primary flex items-center gap-1" data-message-id="${messageId}">
+              <i class="fa-regular fa-copy"></i> 复制
+            </button>
+            <button class="like-ai-btn text-xs text-secondary hover:text-success flex items-center gap-1" data-message-id="${messageId}">
+              <i class="fa-regular fa-thumbs-up"></i> 赞
+            </button>
+            <button class="dislike-ai-btn text-xs text-secondary hover:text-danger flex items-center gap-1" data-message-id="${messageId}">
+              <i class="fa-regular fa-thumbs-down"></i> 踩
+            </button>
+          </div>
+        `;
+        dom.chatContainer.appendChild(messageEl);
+        dom.chatContainer.scrollTop = dom.chatContainer.scrollHeight;
+
+        messageEl.querySelector('.copy-ai-btn').addEventListener('click', () => this.copyAIMessage(messageId));
+        messageEl.querySelector('.like-ai-btn').addEventListener('click', () => this.evaluateAIMessage(messageId, 'like'));
+        messageEl.querySelector('.dislike-ai-btn').addEventListener('click', () => this.evaluateAIMessage(messageId, 'dislike'));
+
+        if (state.currentStudy === 2) {
+          state.hasEvaluated = false;
+          dom.chatInput.disabled = true;
+          dom.sendChatBtn.disabled = true;
+        }
+      },
+      copyAIMessage(messageId) {
+        const messageEl = document.querySelector(`[data-message-id="${messageId}"]`);
+        const content = messageEl.querySelector('.bg-light').textContent.trim();
+        navigator.clipboard.writeText(content).then(() => {
+          this.recordOperation('ai_copy', { messageId, content });
+          state.copiedContent.push(content);
+          this.saveToLocal();
+          this.showModal(`
+            <h3 class="text-lg font-bold mb-3">复制成功</h3>
+            <p class="text-secondary mb-4">内容已复制到剪贴板。</p>
+            <div class="flex justify-end">
+              <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+            </div>
+          `);
+
+          if (state.currentStudy === 2) {
+            state.lastCopyTime = Date.now();
+            setTimeout(() => {
+              if (Date.now() - state.lastCopyTime >= 5000 && dom.editor.value.includes(content)) {
+                this.showModal(`
+                  <h3 class="text-sm font-bold mb-2">温馨提示</h3>
+                  <p class="text-secondary mb-3">可以先思考一下自己的作文思路，再与AI生成的内容进行对比和参考。</p>
+                  <div class="flex justify-end">
+                    <button id="modalConfirmBtn" class="px-3 py-1 bg-primary text-white rounded-lg text-sm">知道了</button>
+                  </div>
+                `);
+              }
+            }, 5000);
+          }
+        });
+      },
+      evaluateAIMessage(messageId, type) {
+        this.recordOperation(`ai_${type}`, { messageId });
+        const likeBtn = document.querySelector(`.like-ai-btn[data-message-id="${messageId}"]`);
+        const dislikeBtn = document.querySelector(`.dislike-ai-btn[data-message-id="${messageId}"]`);
+        
+        if (type === 'like') {
+          likeBtn.classList.add('text-success');
+          likeBtn.querySelector('i').classList.replace('fa-regular', 'fa-solid');
+          dislikeBtn.classList.remove('text-danger');
+          dislikeBtn.querySelector('i').classList.replace('fa-solid', 'fa-regular');
+          if (state.currentStudy === 2) {
+            this.showModal(`
+              <h3 class="text-sm font-bold mb-2">温馨提示</h3>
+              <p class="text-secondary mb-3">你可以继续和 AI 互动，多聊聊你自己对内容的理解、想法，说不定能得到更贴合你需求的答案。</p>
+              <div class="flex justify-end">
+                <button id="modalConfirmBtn" class="px-3 py-1 bg-primary text-white rounded-lg text-sm">知道了</button>
+              </div>
+            `);
+          }
+        } else {
+          dislikeBtn.classList.add('text-danger');
+          dislikeBtn.querySelector('i').classList.replace('fa-regular', 'fa-solid');
+          likeBtn.classList.remove('text-success');
+          likeBtn.querySelector('i').classList.replace('fa-solid', 'fa-regular');
+          if (state.currentStudy === 2) {
+            this.showModal(`
+              <h3 class="text-sm font-bold mb-2">温馨提示</h3>
+              <p class="text-secondary mb-3">如果你不同意AI提供的建议，可以与其展开辩论，得到你想要的答案。</p>
+              <div class="flex justify-end">
+                <button id="modalConfirmBtn" class="px-3 py-1 bg-primary text-white rounded-lg text-sm">知道了</button>
+              </div>
+            `);
+          }
+        }
+
+        if (state.currentStudy === 2) {
+          state.hasEvaluated = true;
+          dom.chatInput.disabled = false;
+          dom.sendChatBtn.disabled = false;
+        }
+      },
+      // 调用讯飞MaaS真实AI接口
+      async callXunfeiAI(question) {
+        try {
+          // 拼接对话历史
+          state.chatHistory.push({role: "user", content: question});
+          const requestBody = {
+            model: modelId,
+            messages: state.chatHistory,
+            temperature: 0.7,
+            max_tokens: 4096
+          };
+
+          // 发起请求
+          const response = await fetch(`${API_BASE}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${API_KEY}`
+            },
+            body: JSON.stringify(requestBody)
+          });
+
+          if (!response.ok) {
+            throw new Error(`接口请求失败，状态码：${response.status}`);
+          }
+
+          const result = await response.json();
+          const answer = result.choices[0].message.content.trim();
+          // 保存助手回复到对话历史
+          state.chatHistory.push({role: "assistant", content: answer});
+          this.saveToLocal();
+          return answer;
+        } catch (e) {
+          console.error("AI接口调用失败：", e);
+          this.showModal(`
+            <h3 class="text-lg font-bold mb-3">AI请求失败</h3>
+            <p class="text-secondary mb-4">${e.message}，请检查API Key/模型ID是否正确，或稍后重试。</p>
+            <div class="flex justify-end">
+              <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+            </div>
+          `);
+          return "很抱歉，当前AI接口调用失败，请稍后重试～";
+        }
+      },
+      // 发送聊天消息
+      async sendChatMessage(content) {
+        if (!content.trim() || !state.hasEvaluated) return;
+        const question = content.trim();
+        // 添加用户消息
+        this.addUserMessage(question);
+        dom.chatInput.value = '';
+        this.recordOperation('ai_question', { question });
+        // 禁用输入
+        dom.chatInput.disabled = true;
+        dom.sendChatBtn.disabled = true;
+        // 调用真实AI接口
+        const reply = await this.callXunfeiAI(question);
+        // 添加AI回复
+        this.addAIMessage(reply);
+        // 非研究二直接解锁输入
+        if (state.currentStudy !== 2) {
+          dom.chatInput.disabled = false;
+          dom.sendChatBtn.disabled = false;
+        }
+      }
+    };
+
+    // 绑定事件
+    const bindEvents = () => {
+      dom.study1Btn.addEventListener('click', () => utils.switchStudy(1));
+      dom.study2Btn.addEventListener('click', () => utils.switchStudy(2));
+
+      dom.tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          dom.tabBtns.forEach(b => {
+            if (b.dataset.tab === tab) {
+              b.classList.add('text-primary', 'border-b-2', 'border-primary');
+              b.classList.remove('text-secondary', 'hover:text-dark');
+            } else {
+              b.classList.remove('text-primary', 'border-b-2', 'border-primary');
+              b.classList.add('text-secondary', 'hover:text-dark');
+            }
+          });
+          dom.tabContents.forEach(content => {
+            content.id === tab + 'Tab' ? content.classList.remove('hidden') : content.classList.add('hidden');
+          });
+        });
+      });
+
+      dom.saveGoalBtn.addEventListener('click', () => {
+        state.goal = dom.goalInput.value.trim();
+        utils.recordOperation('save_goal', { goal: state.goal });
+        utils.saveToLocal();
+        utils.showModal(`
+          <h3 class="text-lg font-bold mb-3">保存成功</h3>
+          <p class="text-secondary mb-4">你的学习目标已成功保存。</p>
+          <div class="flex justify-end">
+            <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+          </div>
+        `);
+      });
+
+      dom.highlightBtn.addEventListener('click', () => utils.addHighlight());
+      dom.underlineBtn.addEventListener('click', () => utils.addUnderline());
+      dom.clearMarkBtn.addEventListener('click', () => utils.clearMark());
+
+      dom.editor.addEventListener('input', () => {
+        utils.updateWordCount();
+        if (state.currentStudy === 2) utils.updateCopyRate();
+      });
+
+      dom.editor.addEventListener('keydown', (e) => {
+        if (state.currentStudy === 2 && e.key === 'Enter') {
+          setTimeout(() => {
+            utils.showModal(`
+              <h3 class="text-sm font-bold mb-2">温馨提示</h3>
+              <p class="text-secondary mb-3">对于已经写完的内容你是运用了哪些写作策略？是独立创作的，还是选择与复制AI生成的内容？</p>
+              <div class="flex justify-end">
+                <button id="modalConfirmBtn" class="px-3 py-1 bg-primary text-white rounded-lg text-sm">知道了</button>
+              </div>
+            `);
+          }, 100);
+        }
+      });
+
+      dom.checkCopyRateBtn.addEventListener('click', () => {
+        utils.updateCopyRate();
+        utils.showModal(`
+          <h3 class="text-sm font-bold mb-2">核查完成</h3>
+          <p class="text-secondary mb-3">AI复制率已更新。</p>
+          <div class="flex justify-end">
+            <button id="modalConfirmBtn" class="px-3 py-1 bg-primary text-white rounded-lg text-sm">知道了</button>
+          </div>
+        `);
+      });
+
+      dom.tempSaveBtn.addEventListener('click', () => {
+        if (state.currentStage === 'pre') {
+          utils.showModal(`
+            <h3 class="text-lg font-bold mb-3">确认暂存</h3>
+            <p class="text-secondary mb-4">暂存后将进入作文修改阶段，剩余修改时间仅剩20分钟，确定继续吗？</p>
+            <div class="flex justify-end gap-3">
+              <button id="modalCancelBtn" class="px-4 py-2 bg-light text-dark rounded-lg font-medium">取消</button>
+              <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+            </div>
+          `, () => utils.tempSaveDraft());
+        } else {
+          state.finalContent = dom.editor.value;
+          utils.recordOperation('temp_save_final', { content: state.finalContent, wordCount: utils.countWord(state.finalContent) });
+          utils.saveToLocal();
+          utils.showModal(`
+            <h3 class="text-lg font-bold mb-3">暂存成功</h3>
+            <p class="text-secondary mb-4">你的修改内容已成功暂存。</p>
+            <div class="flex justify-end">
+              <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定</button>
+            </div>
+          `);
+        }
+      });
+
+      dom.submitBtn.addEventListener('click', () => {
+        utils.showModal(`
+          <h3 class="text-lg font-bold mb-3">确认提交</h3>
+          <p class="text-secondary mb-4">提交后无法再次修改。确定要提交吗？</p>
+          <div class="flex justify-end gap-3">
+            <button id="modalCancelBtn" class="px-4 py-2 bg-light text-dark rounded-lg font-medium">取消</button>
+            <button id="modalConfirmBtn" class="px-4 py-2 bg-primary text-white rounded-lg font-medium">确定提交</button>
+          </div>
+        `, () => utils.submitFinal());
+      });
+
+      dom.sendChatBtn.addEventListener('click', () => utils.sendChatMessage(dom.chatInput.value));
+      dom.chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          utils.sendChatMessage(dom.chatInput.value);
+        }
+      });
+
+      dom.questionSuggestions.forEach(btn => {
+        btn.addEventListener('click', () => {
+          dom.chatInput.value = btn.textContent;
+          dom.chatInput.focus();
+        });
+      });
+
+      dom.modalContainer.addEventListener('click', (e) => {
+        if (e.target === dom.modalContainer) utils.hideModal();
+      });
+    };
+
+    // 页面初始化
+    const init = () => {
+      bindEvents();
+      utils.switchStudy(1);
+    };
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
